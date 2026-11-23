@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "989bc398_8b3ac599",
+        "filename": "redfish/managers/test_lldp_config.robot",
+        "patchSetId": 1
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1000073
+      },
+      "writtenOn": "2026-11-23T08:50:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fe58aaa4_239d76c1",
+      "revId": "3e5353e96fec1f94730dcddfb2ba3b2d0532fcf0",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "107daff5_1f938020",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-23T07:45:53Z",
       "side": 1,
       "message": "The ChassisID and PortID tests in this same file lowercase both sides before Should Be Equal (MAC addresses can differ in case). This test compares SysName/HostName without .lower():\n\nShould Be Equal  ${eth0_sys_name.lower()}  ${redfish_eth0_hostname.lower()}\n...  msg\u003deth0 SysName does not match Redfish HostName.\n\nShould Be Equal  ${eth1_sys_name.lower()}  ${redfish_eth1_hostname.lower()}\n    ...  msg\u003deth1 SysName does not match Redfish HostName.",
+      "revId": "3e5353e96fec1f94730dcddfb2ba3b2d0532fcf0",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "df62a382_cbcdbd0f",
+        "filename": "redfish/managers/test_lldp_config.robot",
+        "patchSetId": 1
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1000073
+      },
+      "writtenOn": "2026-11-23T08:50:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "107daff5_1f938020",
       "revId": "3e5353e96fec1f94730dcddfb2ba3b2d0532fcf0",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
