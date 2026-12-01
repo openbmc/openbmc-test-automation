@@ -221,6 +221,10 @@ def get_mtr_report(host=""):
         # Process each row of mtr output.
         # Create a list of fields by splitting on space delimiter.
         row_list = row.split(" ")
+        # Skip anything that is not a full report row (blank output, mtr
+        # warnings or errors) rather than failing with an IndexError.
+        if len(row_list) < 9:
+            continue
         # Create dictionary for the row.
         row = DotDict()
         row["row_num"] = row_list[0].rstrip(".")

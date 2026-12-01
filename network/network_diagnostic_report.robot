@@ -24,7 +24,11 @@ Check Network Latency
 Log Network Loss
     [Documentation]  Log Network packets loss percentage from MTR report.
     ${report}=  Get MTR Row  ${OPENBMC_HOST}
-    Log To Console  \n Network packets loss: ${report['loss']} percent
+    IF  $report is None
+        Log To Console  \n No mtr report row for ${OPENBMC_HOST}, skipping this sample.
+    ELSE
+        Log To Console  \n Network packets loss: ${report['loss']} percent
+    END
     Sleep  3s
 
 Check If Tool Exist
