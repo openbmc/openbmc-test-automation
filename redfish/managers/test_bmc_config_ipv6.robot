@@ -540,6 +540,19 @@ Disable SSH Protocol Via IPv6 And Verify
     Static               ${2}
 
 
+Verify DHCPv4 Toggle On Other Ethernet Interface Via IPv6
+    [Documentation]  Log in via the static/SLAAC IPv6 address of eth0/eth1, enable DHCPv4 on the
+    ...    other interface and verify DHCPv4 is enabled only on the other interface.
+    [Tags]  Verify_DHCPv4_Toggle_On_Other_Ethernet_Interface_Via_IPv6
+    [Template]  Verify DHCPv4 Toggle On Other Ethernet Interface Via IPv6
+
+    # ipv6_address_type  channel_number
+    Static               ${1}
+    SLAAC                ${1}
+    Static               ${2}
+    SLAAC                ${2}
+
+
 *** Keywords ***
 
 Suite Setup Execution
@@ -1623,3 +1636,89 @@ Disable SSH Via IPv6 And Verify SSH Does Not Work Via IPv4 And IPv6
     Should Be Equal As Strings  ${status_v4}  False
     ...  msg=SSH is still reachable via IPv4 after disabling SSH.
 
+
+Verify DHCPv4 Toggle On Other Ethernet Interface Via IPv6
+    [Documentation]  Log in via the given IPv6 address type on the given channel (eth0/eth1),
+    ...    enable DHCPv4 on the other interface and verify DHCPv4 is enabled only on the
+    ...    other interface. The other interface is restored after every iteration.
+    [Arguments]  ${ipv6_address_type}  ${channel_number}
+    [Setup]  Setup Static IPv4 On Both Interfaces And IPv6 Login  ${ipv6_address_type}  ${channel_number}
+    [Teardown]  Restore Other Interface Static IPv4 Via IPv6
+
+    # Description of argument(s):
+    # ipv6_address_type  Type of IPv6 address (Static/SLAAC) used to access the BMC.
+    # channel_number     Channel number of the interface used to log in: 1(eth0) or 2(eth1).
+
+    Connect BMC Using IPv6 Address  ${login_ipv6_addr}
+    RedfishIPv6.Login
+
+    Set DHCPEnabled To Enable Or Disable  ${True}  ${other_interface}  Version=IPv6
+
+    FOR  ${interface}  ${dhcp_expected}  IN
+    ...  ${other_interface}  ${True}  ${login_interface}  ${False}
+        ${dhcpv4}=  RedfishIPv6.Get Attribute  ${REDFISH_NW_ETH_IFACE}${interface}  DHCPv4
+        Should Be Equal  ${dhcpv4['DHCPEnabled']}  ${dhcp_expected}
+        ...  msg=${interface} DHCPv4 enabled status is not ${dhcp_expected}.
+    END
+
+
+Setup Static IPv4 On Both Interfaces And IPv6 Login
+    [Documentation]  Skip the test if static IPv4 is not present on both eth0 and eth1. Record the
+    ...  static IPv4 addresses of both interfaces and resolve the pingable IPv6 address of the given
+    ...  type on the login channel.
+    [Arguments]  ${ipv6_address_type}  ${channel_number}
+
+    # Description of argument(s):
+    # ipv6_address_type  Type of IPv6 address (Static/SLAAC) used to access the BMC.
+    # channel_number     Channel number of the interface used to log in: 1(eth0) or 2(eth1).
+
+    # Teardown restores only when this setup recorded the original configuration.
+    VAR  ${restore_needed}  ${False}  scope=TEST
+
+    @{eth0_static_ipv4}=  Get Network Configuration  ${1}
+    @{eth1_static_ipv4}=  Get Network Configuration  ${2}
+    IF  not $eth0_static_ipv4 or not $eth1_static_ipv4
+        Skip  Static IPv4 address is not present on both eth0 and eth1.
+    END
+    VAR  @{eth0_static_ipv4}  @{eth0_static_ipv4}  scope=TEST
+    VAR  @{eth1_static_ipv4}  @{eth1_static_ipv4}  scope=TEST
+
+    # Channel 1 is eth0 and channel 2 is eth1; the other interface is the opposite one.
+    IF  ${channel_number} == 1
+        VAR  ${login_interface}  ${active_channel_config['1']['name']}  scope=TEST
+        VAR  ${other_interface}  ${active_channel_config['2']['name']}  scope=TEST
+        VAR  ${other_channel}  ${2}  scope=TEST
+    ELSE
+        VAR  ${login_interface}  ${active_channel_config['2']['name']}  scope=TEST
+        VAR  ${other_interface}  ${active_channel_config['1']['name']}  scope=TEST
+        VAR  ${other_channel}  ${1}  scope=TEST
+    END
+    VAR  ${restore_needed}  ${True}  scope=TEST
+
+    @{origin_list}  ${login_ipv6_addr}=
+    ...  Get Address Origin List And Address For Type  ${ipv6_address_type}  ${channel_number}
+    Wait For IPv6 Host To Ping  ${login_ipv6_addr}
+    VAR  ${login_ipv6_addr}  ${login_ipv6_addr}  scope=TEST
+
+
+Restore Other Interface Static IPv4 Via IPv6
+    [Documentation]  Disable DHCPv4 on the other interface and add back its original static IPv4
+    ...  addresses via the IPv6 session, then log out. FFDC and final logout are handled by the
+    ...  suite Test Teardown.
+
+    IF  ${restore_needed}
+        Run Keyword And Ignore Error
+        ...  Set DHCPEnabled To Enable Or Disable  ${False}  ${other_interface}  Version=IPv6
+        ${original}=  Set Variable If  ${other_channel} == 1  ${eth0_static_ipv4}  ${eth1_static_ipv4}
+        VAR  @{static_list}
+        FOR  ${ip}  IN  @{original}
+            ${entry}=  Create Dictionary  Address=${ip['Address']}
+            ...  SubnetMask=${ip['SubnetMask']}  Gateway=${ip['Gateway']}
+            Append To List  ${static_list}  ${entry}
+        END
+        ${data}=  Create Dictionary  IPv4StaticAddresses=${static_list}
+        Run Keyword And Ignore Error  RedfishIPv6.Patch  ${REDFISH_NW_ETH_IFACE}${other_interface}
+        ...  body=&{data}  valid_status_codes=[${HTTP_OK},${HTTP_NO_CONTENT}]
+
+        Run Keyword And Ignore Error  RedfishIPv6.Logout
+    END
