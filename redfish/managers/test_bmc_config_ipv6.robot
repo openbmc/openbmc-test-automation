@@ -540,6 +540,25 @@ Disable SSH Protocol Via IPv6 And Verify
     Static               ${2}
 
 
+Enable DHCPv4 On Eth0 Via Eth1 Static IPv6 And Verify Only Eth0 DHCPv4 Is Enabled
+    [Documentation]  Log in via eth1 static IPv6, enable DHCPv4 on eth0 and verify DHCPv4 is
+    ...    enabled only on eth0.
+    [Tags]  Enable_DHCPv4_On_Eth0_Via_Eth1_Static_IPv6_And_Verify_Only_Eth0_DHCPv4_Is_Enabled
+    [Setup]  Verify Eth1 Static IPv6 And Static IPv4 Prerequisites
+    [Teardown]  Restore Eth0 Static IPv4 Via IPv6
+
+    Connect BMC Using IPv6 Address  ${eth1_static_ipv6}
+    RedfishIPv6.Login
+
+    Set DHCPEnabled To Enable Or Disable  ${True}  eth0  Version=IPv6
+
+    FOR  ${interface}  ${dhcp_expected}  IN  eth0  ${True}  eth1  ${False}
+        ${dhcpv4}=  RedfishIPv6.Get Attribute  ${REDFISH_NW_ETH_IFACE}${interface}  DHCPv4
+        Should Be Equal  ${dhcpv4['DHCPEnabled']}  ${dhcp_expected}
+        ...  msg=${interface} DHCPv4 enabled status is not ${dhcp_expected}.
+    END
+
+
 *** Keywords ***
 
 Suite Setup Execution
@@ -1623,3 +1642,40 @@ Disable SSH Via IPv6 And Verify SSH Does Not Work Via IPv4 And IPv6
     Should Be Equal As Strings  ${status_v4}  False
     ...  msg=SSH is still reachable via IPv4 after disabling SSH.
 
+Verify Eth1 Static IPv6 And Static IPv4 Prerequisites
+    [Documentation]  Verify eth0 in static IPv4 mode (DHCPv4 disabled) and eth1
+    ...  has a pingable static IPv6 address. Store the address in ${eth1_static_ipv6}.
+
+    Verify Static IPv4 Functionality  ${1}
+
+    # Save eth0 static IPv4 addresses to restore in teardown.
+    @{eth0_static_ipv4}=  Get Network Configuration  ${1}
+    VAR  @{eth0_static_ipv4}  @{eth0_static_ipv4}  scope=TEST
+
+    @{origin_list}  ${eth1_static_ipv6}=
+    ...  Get Address Origin List And Address For Type  Static  ${2}
+    Wait For IPv6 Host To Ping  ${eth1_static_ipv6}
+    VAR  ${eth1_static_ipv6}  ${eth1_static_ipv6}  scope=TEST
+
+
+Restore Eth0 Static IPv4 Via IPv6
+    [Documentation]  Disable DHCPv4 on eth0 and add back the original eth0 static IPv4 addresses
+    ...  via the eth1 static IPv6 session, then run the test teardown.
+
+    ${saved}=  Run Keyword And Return Status  Variable Should Exist  ${eth0_static_ipv4}
+    IF  ${saved}
+        Run Keyword And Ignore Error
+        ...  Set DHCPEnabled To Enable Or Disable  ${False}  eth0  Version=IPv6
+        ${static_list}=  Create List
+        FOR  ${ip}  IN  @{eth0_static_ipv4}
+            ${entry}=  Create Dictionary  Address=${ip['Address']}
+            ...  SubnetMask=${ip['SubnetMask']}  Gateway=${ip['Gateway']}
+            Append To List  ${static_list}  ${entry}
+        END
+        ${data}=  Create Dictionary  IPv4StaticAddresses=${static_list}
+        Run Keyword And Ignore Error  RedfishIPv6.Patch  ${REDFISH_NW_ETH_IFACE}eth0
+        ...  body=&{data}  valid_status_codes=[${HTTP_OK},${HTTP_NO_CONTENT}]
+        Wait For Host To Ping  ${OPENBMC_HOST}  ${NETWORK_TIMEOUT}
+    END
+
+    Test Teardown Execution
