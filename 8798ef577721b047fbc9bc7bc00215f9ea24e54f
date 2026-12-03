@@ -22,6 +22,30 @@
       },
       "revId": "8798ef577721b047fbc9bc7bc00215f9ea24e54f",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "446b7bfc_a557a69e",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 3
+      },
+      "lineNbr": 551,
+      "author": {
+        "id": 1003095
+      },
+      "writtenOn": "2026-12-03T09:37:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0f226631_aeea8c7b",
+      "range": {
+        "startLine": 550,
+        "startChar": 4,
+        "endLine": 551,
+        "endChar": 9
+      },
+      "revId": "8798ef577721b047fbc9bc7bc00215f9ea24e54f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
