@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0f226631_aeea8c7b",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 3
+      },
+      "lineNbr": 551,
+      "author": {
+        "id": 1000073
+      },
+      "writtenOn": "2026-12-03T06:48:01Z",
+      "side": 1,
+      "message": "Please include for all 4\nSLAAC                ${1}\nStatic               ${1}\nSLAAC                ${2}\nStatic               ${2}",
+      "range": {
+        "startLine": 550,
+        "startChar": 4,
+        "endLine": 551,
+        "endChar": 9
+      },
+      "revId": "8798ef577721b047fbc9bc7bc00215f9ea24e54f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
