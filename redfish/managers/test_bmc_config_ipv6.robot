@@ -540,6 +540,17 @@ Disable SSH Protocol Via IPv6 And Verify
     Static               ${2}
 
 
+Verify DHCPv4 Functionality In Presence Of Static IPv6 Via SLAAC On Eth0 And Eth1
+    [Documentation]  Log in via SLAAC on eth0/eth1 and verify DHCPv4 works properly
+    ...    in presence of static IPv6.
+    [Tags]  Verify_DHCPv4_Functionality_In_Presence_Of_Static_IPv6_Via_SLAAC_On_Eth0_And_Eth1
+    [Template]  Verify DHCPv4 Functionality With Static IPv6 Via SLAAC
+
+    # channel_number  static_ipv6_addr
+    ${1}              ${test_ipv6_addr}
+    ${2}              ${test_ipv6_addr1}
+
+
 *** Keywords ***
 
 Suite Setup Execution
@@ -1623,3 +1634,107 @@ Disable SSH Via IPv6 And Verify SSH Does Not Work Via IPv4 And IPv6
     Should Be Equal As Strings  ${status_v4}  False
     ...  msg=SSH is still reachable via IPv4 after disabling SSH.
 
+Verify DHCPv4 Functionality With Static IPv6 Via SLAAC
+    [Documentation]  Connect via the SLAAC address of the other interface, add a test static IPv6
+    ...  address and enable DHCPv4 on the given interface if it is off, verify DHCPv4 is enabled
+    ...  with the static IPv6 present (a DHCP lease is not required), then restore both interfaces
+    ...  to their original state. Skipped if the other interface has no SLAAC address.
+    [Arguments]  ${channel_number}  ${test_ipv6}
+    [Teardown]  Restore Interfaces To Initial State  ${restore}
+
+    # Description of argument(s):
+    # channel_number  Channel to toggle, 1(eth0) or 2(eth1).
+    # test_ipv6       Test static IPv6 address to add to the toggled interface.
+
+    # Stays empty until the snapshot is taken, so teardown does nothing on early failure or skip.
+    VAR  &{restore}
+
+    # Connect via the other interface so the session survives the toggle.
+    IF  ${channel_number} == 1  VAR  ${other}  ${2}  ELSE  VAR  ${other}  ${1}
+    ${status}  ${result}=  Run Keyword And Ignore Error
+    ...  Get Address Origin List And Address For Type  SLAAC  ${other}
+    Skip If  '${status}' == 'FAIL'  SLAAC address is not available on channel ${other}.
+    VAR  ${addr}  ${result}[-1]
+    Wait For IPv6 Host To Ping  ${addr}
+    Connect BMC Using IPv6 Address  ${addr}
+    RedfishIPv6.Login
+
+    # Snapshot both interfaces before changing anything.
+    ${config}=  Get Active Channel Config
+    VAR  &{states}
+    FOR  ${channel}  IN  1  2
+        VAR  ${iface}  ${REDFISH_NW_ETH_IFACE}${config['${channel}']['name']}
+        ${state}=  Get Interface State  ${iface}
+        Set To Dictionary  ${states}  ${iface}=${state}
+    END
+    VAR  &{restore}  states=${states}  addr=${addr}
+
+    # Add the test static IPv6 address (existing entries stay) and enable DHCPv4 if off.
+    VAR  ${uri}  ${REDFISH_NW_ETH_IFACE}${config['${channel_number}']['name']}
+    ${initial}=  Set Variable  ${states['${uri}']}
+    ${ipv6_list}=  Evaluate
+    ...  [{} for _ in $initial['ipv6']] + [{'Address': $test_ipv6, 'PrefixLength': int($test_prefix_length)}]
+    VAR  @{bodies}  ${{ {'IPv6StaticAddresses': $ipv6_list} }}
+    IF  not ${initial['dhcp']}  Append To List  ${bodies}  ${{ {'DHCPv4': {'DHCPEnabled': True}} }}
+    FOR  ${body}  IN  @{bodies}
+        RedfishIPv6.Patch  ${uri}  body=${body}  valid_status_codes=[${HTTP_OK}, ${HTTP_NO_CONTENT}]
+        Sleep  ${NETWORK_TIMEOUT}s
+        Wait For IPv6 Host To Ping  ${addr}
+    END
+
+    # DHCPv4 is enabled and the static IPv6 address is present.
+    ${props}=  RedfishIPv6.Get Properties  ${uri}
+    Should Be True  ${props['DHCPv4']['DHCPEnabled']}  msg=DHCPv4 is not enabled on ${uri}.
+    ${ipv6}=  Evaluate  [e['Address'] for e in $props['IPv6StaticAddresses']]
+    Should Contain  ${ipv6}  ${test_ipv6}  msg=Static IPv6 ${test_ipv6} not present on ${uri}.
+
+
+Restore Interfaces To Initial State
+    [Documentation]  Restore both interfaces to the snapshot taken by the test, via the IPv6
+    ...  session: DHCPv4 flag first, then static IPv4, then delete the test static IPv6 address.
+    ...  Fails if an interface does not match its snapshot. Does nothing if no snapshot was taken.
+    [Arguments]  ${restore}
+
+    # Description of argument(s):
+    # restore  Dictionary with the interface snapshots (states) and the SLAAC address (addr).
+
+    IF  not $restore  RETURN
+    ${states}=  Set Variable  ${restore.states}
+    FOR  ${uri}  ${initial}  IN  &{states}
+        ${now}=  Get Interface State  ${uri}
+        # Enabling DHCPv4 clears static IPv4, so the DHCPv4 flag is restored before static IPv4.
+        # A null IPv6 entry deletes an address that was not there initially, {} keeps the others.
+        ${delete}=  Evaluate  [{} if a in orig else None for a in $now['ipv6']]
+        ...  namespace=${{ {'orig': $initial['ipv6']} }}
+        VAR  @{bodies}
+        IF  $now['dhcp'] != $initial['dhcp']
+            Append To List  ${bodies}  ${{ {'DHCPv4': {'DHCPEnabled': $initial['dhcp']}} }}
+        END
+        IF  $now['ipv4'] != $initial['ipv4']
+            Append To List  ${bodies}  ${{ {'IPv4StaticAddresses': $initial['ipv4']} }}
+        END
+        IF  None in $delete  Append To List  ${bodies}  ${{ {'IPv6StaticAddresses': $delete} }}
+        FOR  ${body}  IN  @{bodies}
+            RedfishIPv6.Patch  ${uri}  body=${body}  valid_status_codes=[${HTTP_OK}, ${HTTP_NO_CONTENT}]
+            Sleep  ${NETWORK_TIMEOUT}s
+            Wait For IPv6 Host To Ping  ${restore.addr}
+        END
+        ${now}=  Get Interface State  ${uri}
+        Run Keyword And Continue On Failure
+        ...  Should Be Equal  ${now}  ${initial}  msg=${uri} is not back in its initial state.
+    END
+
+
+Get Interface State
+    [Documentation]  Return the DHCPv4 flag, static IPv4 and static IPv6 entries of an interface,
+    ...  read via the IPv6 session.
+    [Arguments]  ${uri}
+
+    # Description of argument(s):
+    # uri  Redfish URI of the ethernet interface.
+
+    ${props}=  RedfishIPv6.Get Properties  ${uri}
+    ${ipv4}=  Evaluate  [{k: e[k] for k in ('Address', 'SubnetMask', 'Gateway')} for e in $props['IPv4StaticAddresses']]
+    ${ipv6}=  Evaluate  [{k: e[k] for k in ('Address', 'PrefixLength')} for e in $props['IPv6StaticAddresses']]
+    VAR  &{state}  dhcp=${props['DHCPv4']['DHCPEnabled']}  ipv4=${ipv4}  ipv6=${ipv6}
+    RETURN  ${state}
