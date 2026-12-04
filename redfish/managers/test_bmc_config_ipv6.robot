@@ -553,6 +553,28 @@ Verify DHCPv4 Toggle On Other Ethernet Interface Via IPv6
     SLAAC                ${2}
 
 
+Verify DHCPv4 Functionality In Presence Of Static IPv6 Via SLAAC On Eth0
+    [Documentation]  Log in via the SLAAC address of eth1, add a static IPv6 address on eth0
+    ...    and verify the DHCPv4 enabled flag is set and the static IPv6 address is present.
+    [Tags]  Verify_DHCPv4_Functionality_Static_IPv6_Via_SLAAC_Eth0
+    [Teardown]  Run Keywords
+    ...  Restore Interfaces To Initial State  ${restore}
+    ...  AND  Test Teardown Execution
+
+    Verify DHCPv4 Functionality With Static IPv6 Via SLAAC  ${1}  ${test_ipv6_addr}
+
+
+Verify DHCPv4 Functionality In Presence Of Static IPv6 Via SLAAC On Eth1
+    [Documentation]  Log in via the SLAAC address of eth0, add a static IPv6 address on eth1
+    ...    and verify the DHCPv4 enabled flag is set and the static IPv6 address is present.
+    [Tags]  Verify_DHCPv4_Functionality_Static_IPv6_Via_SLAAC_Eth1
+    [Teardown]  Run Keywords
+    ...  Restore Interfaces To Initial State  ${restore}
+    ...  AND  Test Teardown Execution
+
+    Verify DHCPv4 Functionality With Static IPv6 Via SLAAC  ${2}  ${test_ipv6_addr1}
+
+
 *** Keywords ***
 
 Suite Setup Execution
@@ -1722,3 +1744,179 @@ Restore Other Interface Static IPv4 Via IPv6
 
         Run Keyword And Ignore Error  RedfishIPv6.Logout
     END
+
+
+Verify DHCPv4 Functionality With Static IPv6 Via SLAAC
+    [Documentation]  Connect via the SLAAC address of the other interface, add a test static IPv6
+    ...  address and enable DHCPv4 on the given interface if it is off, verify DHCPv4 is enabled
+    ...  with the static IPv6 present (a DHCP lease is not required), then restore both interfaces
+    ...  to their original state. Skipped if the other interface has no SLAAC address.
+    [Arguments]  ${channel_number}  ${test_ipv6}
+
+    # Description of argument(s):
+    # channel_number  Channel to toggle, 1(eth0) or 2(eth1).
+    # test_ipv6       Test static IPv6 address to add to the toggled interface.
+
+    # Stays empty until the snapshot is taken, so teardown does nothing on early failure or skip.
+    VAR  &{restore}  scope=TEST
+
+    # Connect via the other interface so the session survives the toggle.
+    IF  ${channel_number} == 1  VAR  ${other}  ${2}  ELSE  VAR  ${other}  ${1}
+    ${status}  ${slaac}=  Run Keyword And Ignore Error
+    ...  Get Address Origin List And Address For Type  SLAAC  ${other}
+    IF  '${status}' == 'FAIL'
+        Skip If  "does not contain 'SLAAC'" in $slaac  SLAAC address is not available on channel ${other}
+        Fail  Could not read the SLAAC address of channel ${other}: ${slaac}
+    END
+    VAR  ${addr}  ${slaac}[-1]
+
+    Wait For IPv6 Host To Ping  ${addr}
+    # The library has suite scope, so use a distinct alias per peer address.
+    VAR  ${peer}  PeerRedfish${other}
+    Connect BMC Peer Using IPv6 Address  ${addr}  ${peer}
+
+    Run Keyword  ${peer}.Login
+
+    # Snapshot both interfaces before changing anything.
+    ${config}=  Get Active Channel Config
+    VAR  &{states}
+    FOR  ${channel}  IN  1  2
+        VAR  ${iface}  ${REDFISH_NW_ETH_IFACE}${config['${channel}']['name']}
+        ${state}=  Get Interface State  ${peer}  ${iface}
+        Set To Dictionary  ${states}  ${iface}=${state}
+    END
+    # Publish the snapshot for the teardown (note: no space before "=").
+    VAR  &{restore}  states=${states}  addr=${addr}  peer=${peer}  scope=TEST
+
+    # Add the test static IPv6 address (existing entries stay) and enable DHCPv4 if off.
+    VAR  ${uri}  ${REDFISH_NW_ETH_IFACE}${config['${channel_number}']['name']}
+    VAR  ${initial}  ${states['${uri}']}
+    ${ipv6_list}=  Evaluate
+    ...  [{} for _ in $initial['ipv6']] + [{'Address': $test_ipv6, 'PrefixLength': int($test_prefix_length)}]
+    VAR  @{bodies}  ${{ {'IPv6StaticAddresses': $ipv6_list} }}
+    IF  not ${initial['dhcp']}  Append To List  ${bodies}  ${{ {'DHCPv4': {'DHCPEnabled': True}} }}
+    FOR  ${body}  IN  @{bodies}
+        Patch Interface And Wait  ${peer}  ${uri}  ${body}  ${addr}
+    END
+
+    # DHCPv4 is enabled and the static IPv6 address is present.
+    ${props}=  Run Keyword  ${peer}.Get Properties  ${uri}
+    Should Be True  ${props['DHCPv4']['DHCPEnabled']}  msg=DHCPv4 is not enabled on ${uri}.
+    ${ipv6}=  Evaluate  [e['Address'] for e in $props['IPv6StaticAddresses']]
+    Should Contain  ${ipv6}  ${test_ipv6}  msg=Static IPv6 ${test_ipv6} not present on ${uri}.
+
+
+Restore Interfaces To Initial State
+    [Documentation]  Restore both interfaces to the snapshot taken by the test, via the IPv6
+    ...  session: DHCPv4 flag first, then static IPv4, then static IPv6 addresses. The state is
+    ...  re-read between steps. Fails if an interface does not match its snapshot.
+    ...  Does nothing if no snapshot was taken.
+    [Arguments]  ${restore}
+
+    # Description of argument(s):
+    # restore  Dictionary with the interface snapshots (states), the SLAAC address (addr) and
+    #          the alias of the Redfish library instance connected to it (peer).
+
+    IF  not $restore  RETURN
+    VAR  ${states}  ${restore}[states]
+    VAR  ${addr}  ${restore}[addr]
+    VAR  ${peer}  ${restore}[peer]
+
+    FOR  ${uri}  ${initial}  IN  &{states}
+        # 1. DHCPv4 flag first: enabling DHCPv4 clears static IPv4.
+        ${now}=  Get Interface State  ${peer}  ${uri}
+        IF  $now['dhcp'] != $initial['dhcp']
+            VAR  ${body}  ${{ {'DHCPv4': {'DHCPEnabled': $initial['dhcp']}} }}
+            Patch Interface And Wait  ${peer}  ${uri}  ${body}  ${addr}
+        END
+
+        # 2. Static IPv4 (re-read, the DHCPv4 step may have changed it).
+        ${now}=  Get Interface State  ${peer}  ${uri}
+        IF  $now['ipv4'] != $initial['ipv4']
+            ${patch}=  Build Static Address Patch  ${now}[ipv4]  ${initial}[ipv4]
+            VAR  ${body}  ${{ {'IPv4StaticAddresses': $patch} }}
+            Patch Interface And Wait  ${peer}  ${uri}  ${body}  ${addr}
+        END
+
+        # 3. Static IPv6.
+        ${now}=  Get Interface State  ${peer}  ${uri}
+        IF  $now['ipv6'] != $initial['ipv6']
+            ${patch}=  Build Static Address Patch  ${now}[ipv6]  ${initial}[ipv6]
+            VAR  ${body}  ${{ {'IPv6StaticAddresses': $patch} }}
+            Patch Interface And Wait  ${peer}  ${uri}  ${body}  ${addr}
+        END
+
+        ${now}=  Get Interface State  ${peer}  ${uri}
+        Run Keyword And Continue On Failure
+        ...  Should Be Equal  ${now}  ${initial}  msg=${uri} is not back in its initial state.
+    END
+    Run Keyword And Ignore Error  ${peer}.Logout
+
+
+Build Static Address Patch
+    [Documentation]  Return a Redfish PATCH array that turns the current list of static
+    ...  addresses into the initial one, matched by index: {} keeps an unchanged entry, the
+    ...  initial entry is written where it differs or is missing, and null deletes extras.
+    [Arguments]  ${now}  ${initial}
+
+    # Description of argument(s):
+    # now      Current list of static address dictionaries.
+    # initial  List of static address dictionaries to get back to.
+
+    VAR  @{patch}
+    ${size}=  Evaluate  max(len($now), len($initial))
+    FOR  ${i}  IN RANGE  ${size}
+        IF  ${i} >= len($initial)
+            Append To List  ${patch}  ${None}
+        ELSE IF  ${i} < len($now) and $now[${i}] == $initial[${i}]
+            Append To List  ${patch}  ${{ {} }}
+        ELSE
+            Append To List  ${patch}  ${initial}[${i}]
+        END
+    END
+    RETURN  ${patch}
+
+
+Patch Interface And Wait
+    [Documentation]  PATCH an ethernet interface via the IPv6 session and wait until the
+    ...  session address answers again.
+    [Arguments]  ${peer}  ${uri}  ${body}  ${addr}
+
+    # Description of argument(s):
+    # peer  Alias of the Redfish library instance connected via the SLAAC address.
+    # uri   Redfish URI of the ethernet interface.
+    # body  PATCH body.
+    # addr  SLAAC address of the other interface, used to reach the BMC.
+
+    Run Keyword  ${peer}.Patch  ${uri}  body=${body}  valid_status_codes=[${HTTP_OK}, ${HTTP_NO_CONTENT}]
+    Sleep  ${NETWORK_TIMEOUT}s
+    Wait For IPv6 Host To Ping  ${addr}
+
+
+Get Interface State
+    [Documentation]  Return the DHCPv4 flag, static IPv4 and static IPv6 entries of an interface,
+    ...  read via the IPv6 session.
+    [Arguments]  ${peer}  ${uri}
+
+    # Description of argument(s):
+    # peer  Alias of the Redfish library instance connected via the SLAAC address.
+    # uri   Redfish URI of the ethernet interface.
+
+    ${props}=  Run Keyword  ${peer}.Get Properties  ${uri}
+    ${ipv4}=  Evaluate  [{k: e[k] for k in ('Address', 'SubnetMask', 'Gateway')} for e in $props['IPv4StaticAddresses']]
+    ${ipv6}=  Evaluate  [{k: e[k] for k in ('Address', 'PrefixLength')} for e in $props['IPv6StaticAddresses']]
+    VAR  &{state}  dhcp=${props['DHCPv4']['DHCPEnabled']}  ipv4=${ipv4}  ipv6=${ipv6}
+    RETURN  ${state}
+
+
+Connect BMC Peer Using IPv6 Address
+    [Documentation]  Import bmc_redfish library with custom alias for peer interface.
+    [Arguments]  ${OPENBMC_HOST_IPv6}  ${alias}
+
+    # Description of argument(s):
+    # OPENBMC_HOST_IPv6  IPv6 address of the BMC.
+    # alias              Alias for the imported bmc_redfish library instance.
+
+    Import Library  ${CURDIR}/../../lib/bmc_redfish.py
+    ...  https://[${OPENBMC_HOST_IPv6}]:${HTTPS_PORT}
+    ...  ${OPENBMC_USERNAME}  ${OPENBMC_PASSWORD}  AS  ${alias}
