@@ -7,6 +7,7 @@ Resource        ../../lib/resource.robot
 Resource        ../../lib/common_utils.robot
 Resource        ../../lib/connection_client.robot
 Resource        ../../lib/bmc_network_utils.robot
+Resource        ../../lib/bmc_ipv6_utils.robot
 Resource        ../../lib/openbmc_ffdc.robot
 Resource        ../../lib/bmc_ldap_utils.robot
 Resource        ../../lib/snmp/resource.robot
@@ -242,6 +243,20 @@ Verify Eth0 Static To DHCP Switch Assigns Link Local When DHCP Server Is Down
     ${resp}=  Redfish1.Get  ${REDFISH_NW_ETH_IFACE}eth1
     Should Be Equal  ${resp.dict['DHCPv4']['DHCPEnabled']}  ${False}
     ...  msg=eth1 DHCP state changed after switching eth0 to DHCP.
+
+
+Verify Reachability On Both Interfaces
+    [Documentation]  Verify eth0 and eth1 configured with Static IPv4 address
+    ...  and run ping tests to both interfaces to verify reachability.
+    [Tags]  Verify_Reachability_On_Both_Interfaces
+    [Setup]  Run Keywords  Setup Eth0 And Eth1 Static And Reachable  AND  Redfish.Login
+
+    FOR  ${channel}  ${host}  IN  ${1}  ${OPENBMC_HOST}  ${2}  ${OPENBMC_HOST_ETH1}
+        ${origins}  ${addresses}=  Get Address Origin List And IPv4 or IPv6 Address  IPv4Addresses  ${channel}
+        ${static}=  Evaluate  [a for a, o in zip($addresses, $origins) if o == 'Static']
+        Should Contain  ${static}  ${host}  msg=${host} is not a static address on channel ${channel}.
+        Wait For Host To Ping  ${host}  ${NETWORK_TIMEOUT}
+    END
 
 
 *** Keywords ***
