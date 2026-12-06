@@ -370,9 +370,10 @@ Configure LDAP Via IPv6 And Verify Login
     Static          ${2}
 
 
-Configure LDAP Server FQDN Via IPv6 And Verify Login
+Configure LDAP Server FQDN/hostname Via IPv6 And Verify Login
     [Documentation]  Configure LDAP server using an FQDN-based URI (e.g. ldap://ldap.example.com)
-    ...  via IPv6 for SLAAC and static addresses on eth0 and eth1, then verify LDAP user login.
+    ...  or hostname (ldap://hostname) via IPv6 for SLAAC and static addresses on eth0 and eth1,
+    ...  then verify LDAP user login.
     ...  Prerequisite: The BMC must have a valid DNS server configured so the FQDN can be
     ...  resolved. Pass LDAP_SERVER_FQDN_URI as a fully-qualified ldap:// or ldaps:// URI.
     [Tags]  Configure_LDAP_Server_FQDN_Via_IPv6_And_Verify_Login
