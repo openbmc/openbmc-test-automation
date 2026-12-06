@@ -7,6 +7,7 @@ Resource        ../../lib/resource.robot
 Resource        ../../lib/common_utils.robot
 Resource        ../../lib/connection_client.robot
 Resource        ../../lib/bmc_network_utils.robot
+Resource        ../../lib/bmc_ipv6_utils.robot
 Resource        ../../lib/openbmc_ffdc.robot
 Resource        ../../lib/bmc_ldap_utils.robot
 Resource        ../../lib/snmp/resource.robot
@@ -242,6 +243,22 @@ Verify Eth0 Static To DHCP Switch Assigns Link Local When DHCP Server Is Down
     ${resp}=  Redfish1.Get  ${REDFISH_NW_ETH_IFACE}eth1
     Should Be Equal  ${resp.dict['DHCPv4']['DHCPEnabled']}  ${False}
     ...  msg=eth1 DHCP state changed after switching eth0 to DHCP.
+
+
+Verify Reachability On Both Interfaces
+    [Documentation]  Verify eth0 and eth1 configured with Static IPv4 address
+    ...  and run ping tests to both interfaces to verify reachability.
+    [Tags]  Verify_Reachability_On_Both_Interfaces
+
+    @{eth0_static_ipv4}=  Get Network Configuration  ${1}
+    @{eth1_static_ipv4}=  Get Network Configuration  ${2}
+
+    IF  not $eth0_static_ipv4 or not $eth1_static_ipv4
+        Skip  One or both interfaces are in DHCP mode instead of static, skipping test.
+    END
+
+    Wait For Host To Ping  ${OPENBMC_HOST}  ${NETWORK_TIMEOUT}
+    Wait For Host To Ping  ${OPENBMC_HOST_ETH1}  ${NETWORK_TIMEOUT}
 
 
 *** Keywords ***
