@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f4b98d0_e3b323c7",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 548,
+      "author": {
+        "id": 1003195
+      },
+      "writtenOn": "2026-12-06T16:52:52Z",
+      "side": 1,
+      "message": "Could we report the eth0 and eth1 cases as separate tests? With Robot Framework 7.2.2, if one template row skips and the other passes, the overall test is reported as PASS. That makes it difficult to tell that only one interface was exercised.",
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d91f734d_cc1fb252",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1656,
+      "author": {
+        "id": 1003195
+      },
+      "writtenOn": "2026-12-06T16:52:52Z",
+      "side": 1,
+      "message": "Could we skip only when the peer has no SLAAC address? Run Keyword And Ignore Error also converts failures such as a Redfish request or channel lookup failure into a skip, which can hide an actual test failure.",
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7eada61b_39f5342a",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1662,
+      "author": {
+        "id": 1003195
+      },
+      "writtenOn": "2026-12-06T16:52:52Z",
+      "side": 1,
+      "message": "Could we use a distinct Redfish session for the selected peer address? RedfishIPv6 is already imported by the resource file, and importing it again with the same alias does not replace the existing instance. The requests may therefore use a different address from ${addr}, including the interface being modified.",
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "430d3082_8d9a6523",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1710,
+      "author": {
+        "id": 1003195
+      },
+      "writtenOn": "2026-12-06T16:52:52Z",
+      "side": 1,
+      "message": "Could teardown also restore any original static IPv6 entries that are missing? Currently it removes new entries but does not recreate missing snapshot entries. If the operation under test removes an existing address, teardown will report a mismatch but leave the original configuration unrestored.",
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
