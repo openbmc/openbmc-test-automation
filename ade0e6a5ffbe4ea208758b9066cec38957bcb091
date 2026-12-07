@@ -90,6 +90,29 @@
       "message": "Could teardown also restore any original static IPv6 entries that are missing? Currently it removes new entries but does not recreate missing snapshot entries. If the operation under test removes an existing address, teardown will report a mismatch but leave the original configuration unrestored.",
       "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74268753_d78c91b2",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1743,
+      "author": {
+        "id": 1000073
+      },
+      "writtenOn": "2026-12-07T10:28:11Z",
+      "side": 1,
+      "message": "you can make use of @{ipv4_addressorigin_list}  ${ipv4_addr_list}\u003d\n    ...  Get Address Origin List And IPv4 or IPv6 Address  IPv4Addresses  ${channel_number}",
+      "range": {
+        "startLine": 1731,
+        "startChar": 0,
+        "endLine": 1743,
+        "endChar": 20
+      },
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
