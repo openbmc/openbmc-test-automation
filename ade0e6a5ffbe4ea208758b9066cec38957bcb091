@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0d57418_b42a4fd7",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 548,
+      "author": {
+        "id": 1003095
+      },
+      "writtenOn": "2026-12-07T11:24:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3f4b98d0_e3b323c7",
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d91f734d_cc1fb252",
@@ -35,6 +53,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "620337b9_d7508944",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1656,
+      "author": {
+        "id": 1003095
+      },
+      "writtenOn": "2026-12-07T11:24:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d91f734d_cc1fb252",
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7eada61b_39f5342a",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-06T16:52:52Z",
       "side": 1,
       "message": "Could we use a distinct Redfish session for the selected peer address? RedfishIPv6 is already imported by the resource file, and importing it again with the same alias does not replace the existing instance. The requests may therefore use a different address from ${addr}, including the interface being modified.",
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a68e9141_cef15d9c",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1662,
+      "author": {
+        "id": 1003095
+      },
+      "writtenOn": "2026-12-07T11:24:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7eada61b_39f5342a",
       "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -75,6 +129,30 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d5deb502_e83b838c",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1692,
+      "author": {
+        "id": 1003095
+      },
+      "writtenOn": "2026-12-07T11:24:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f595f1af_e2adb405",
+      "range": {
+        "startLine": 1691,
+        "startChar": 4,
+        "endLine": 1692,
+        "endChar": 94
+      },
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "430d3082_8d9a6523",
@@ -92,6 +170,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e010bdc0_b95e1481",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1710,
+      "author": {
+        "id": 1003095
+      },
+      "writtenOn": "2026-12-07T11:24:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "430d3082_8d9a6523",
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "74268753_d78c91b2",
@@ -105,6 +201,30 @@
       "writtenOn": "2026-12-07T10:28:11Z",
       "side": 1,
       "message": "you can make use of @{ipv4_addressorigin_list}  ${ipv4_addr_list}\u003d\n    ...  Get Address Origin List And IPv4 or IPv6 Address  IPv4Addresses  ${channel_number}",
+      "range": {
+        "startLine": 1731,
+        "startChar": 0,
+        "endLine": 1743,
+        "endChar": 20
+      },
+      "revId": "ade0e6a5ffbe4ea208758b9066cec38957bcb091",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b11912dc_f4fba0e2",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 2
+      },
+      "lineNbr": 1743,
+      "author": {
+        "id": 1003095
+      },
+      "writtenOn": "2026-12-07T11:24:56Z",
+      "side": 1,
+      "message": "Hi, cannot re-use existing keywords in the template since they rely on BMC eth0 connection which will be toggled while testing eth0 dhcpv4 and static v6 co-existence via eth1 SLAAC.\nThank You!",
+      "parentUuid": "74268753_d78c91b2",
       "range": {
         "startLine": 1731,
         "startChar": 0,
