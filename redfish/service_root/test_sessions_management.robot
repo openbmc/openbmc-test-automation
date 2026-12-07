@@ -298,7 +298,7 @@ Set Session Timeout And Verify Session Deleted After Timeout
 
     VAR  &{data}  SessionTimeout=${timeout_value}
     ${resp_patch}=  Redfish.Patch  /redfish/v1/SessionService
-    ...  body=&{data}  valid_status_codes=[${HTTP_OK}]
+    ...  body=&{data}
     Create Session And Check Session Timeout  ${timeout_value}
 
 
