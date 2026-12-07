@@ -176,6 +176,9 @@ class redfish_plus(HttpClient):
             )
 
     def patch(self, *args, **kwargs):
+        # A Redfish PATCH may answer 200 with the updated resource or 204 with
+        # no body; both mean the update was applied.
+        kwargs.setdefault("valid_status_codes", [200, 204])
         if MTLS_ENABLED == "True":
             return self.rest_request(self.patch_with_mtls, *args, **kwargs)
         else:

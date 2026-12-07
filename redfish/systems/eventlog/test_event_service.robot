@@ -156,7 +156,7 @@ Verify And Modify Subscriptions Details For Event Notification
 
     # Patch operation to update deliveryretrypolicy.
     VAR  &{payload}  DeliveryRetryPolicy=TerminateAfterRetries
-    Redfish.Patch  ${instance}[0]  body=${payload}  valid_status_codes=[${HTTP_OK}]
+    Redfish.Patch  ${instance}[0]  body=${payload}
 
     # Check subscriptions deliveryretrypolicy changed.
     ${resp}=  Redfish.Get Properties  ${instance}[0]  valid_status_codes=[${HTTP_OK}]
@@ -197,7 +197,7 @@ Fetch Default Event Service State
 Set Default Event Service State
     [Documentation]  Set the event service to its default state.
     VAR  &{payload}  ServiceEnabled=${default_state}
-    Redfish.Patch  ${REDFISH_EVENT_SERVICE_URI}  body=${payload}  valid_status_codes=[${HTTP_OK}]
+    Redfish.Patch  ${REDFISH_EVENT_SERVICE_URI}  body=${payload}
 
 Suite Setup Execution
     [Documentation]  Do the suite setup.

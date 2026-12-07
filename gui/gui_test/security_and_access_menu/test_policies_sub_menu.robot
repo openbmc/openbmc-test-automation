@@ -480,7 +480,6 @@ Set Basic Authentication Policy To Initial State
 
     TRY
         Redfish.Patch  ${REDFISH_BASE_URI}AccountService  body={"HTTPBasicAuth":${basic_auth_state}}
-        ...  valid_status_codes=[${HTTP_OK}]
     EXCEPT  AS  ${error}
         Log  Failed to restore Basic Auth state: ${error}  level=WARN
     END
