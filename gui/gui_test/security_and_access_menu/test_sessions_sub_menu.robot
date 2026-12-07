@@ -49,7 +49,6 @@ Verify Session Timeout Validation For WebUI Session
 
         # PATCH redfish session timeout value and verify response.
         ${resp}=  Redfish.Patch  ${REDFISH_BASE_URI}SessionService  body=${payload}
-         ...  valid_status_codes=[${HTTP_OK}]
 
         # GET redfish session timeout value.
         ${resp}=  Redfish.Get Properties  ${REDFISH_BASE_URI}SessionService

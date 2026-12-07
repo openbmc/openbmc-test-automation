@@ -59,7 +59,7 @@ Expire And Change Root User Password And Access Via SSH
     Redfish.Login
     # Change to a valid password.
     ${resp}=  Redfish.Patch  /redfish/v1/AccountService/Accounts/${OPENBMC_USERNAME}
-    ...  body={'Password': '0penBmc123'}  valid_status_codes=[${HTTP_OK}]
+    ...  body={'Password': '0penBmc123'}
 
     # Verify login with the new password through SSH.
     Open Connection And Log In  ${OPENBMC_USERNAME}  0penBmc123
@@ -339,7 +339,7 @@ Change Admin Password And Verify SSH SOL Login Fails With Old Password
 
     # Change admin password to a new password.
     Redfish.Patch  /redfish/v1/AccountService/Accounts/${admin_user}
-    ...  body={'Password': '${admin_password}'}  valid_status_codes=[${HTTP_OK}]
+    ...  body={'Password': '${admin_password}'}
 
     # Verify that SSH login on SOL port works with new password.
     Verify SSH Login via SOL Port  ${admin_user}  ${admin_password}  ${True}
@@ -408,7 +408,7 @@ Restore Default Password For Root User
 
     # Set default password for root user.
     Redfish.Patch  /redfish/v1/AccountService/Accounts/${OPENBMC_USERNAME}
-    ...   body={'Password': '${OPENBMC_PASSWORD}'}  valid_status_codes=[${HTTP_OK}]
+    ...   body={'Password': '${OPENBMC_PASSWORD}'}
     # Verify that root user is able to run Redfish command using default password.
     Redfish.Logout
 
@@ -448,7 +448,7 @@ Restore Default Password For Admin User
 
     # Set default password for admin user.
     Redfish.Patch  /redfish/v1/AccountService/Accounts/${admin_user}
-    ...   body={'Password': '${default_adminuser_passwd}'}  valid_status_codes=[${HTTP_OK}]
+    ...   body={'Password': '${default_adminuser_passwd}'}
     # Verify that admin user is able to run Redfish command using default password.
     Redfish.Logout
 

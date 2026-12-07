@@ -122,7 +122,6 @@ Set Power Policy For TPO
 
     Redfish.Patch  /redfish/v1/Systems/${SYSTEM_ID}/Bios/Settings
     ...  body={"Attributes":{"pvm_system_power_off_policy": "${power_policy_mode}"}}
-    ...  valid_status_codes=[${HTTP_OK}]
 
 
 Test Teardown Execution
