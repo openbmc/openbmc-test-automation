@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aaa01237_cc78d478",
+        "filename": "redfish/managers/test_bmc_config_ipv6.robot",
+        "patchSetId": 1
+      },
+      "lineNbr": 373,
+      "author": {
+        "id": 1000018
+      },
+      "writtenOn": "2026-12-09T14:02:25Z",
+      "side": 1,
+      "message": "Dont use / in the Keyword or test case name. \n\nEither use like this \n\nConfigure LDAP Server FQDN hostname Via IPv6 And Verify Login",
+      "revId": "fbc22546ef93e9ade7f5059568e3e909e35e7d74",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
