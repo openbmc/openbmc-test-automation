@@ -276,18 +276,19 @@ Configure SNMP IPv4 Manager Via IPv6 And Verify
     ${SNMP_MGR1_IP}       SLAAC              ${1}
 
 
-Configure SNMP FQDN Manager Via IPv6 And Verify
-    [Documentation]  Configure an SNMP manager using FQDN
+Configure SNMP FQDN Hostname Manager Via IPv6 And Verify
+    [Documentation]  Configure an SNMP manager using FQDN, hostname
     ...    while accessing the BMC through static IPv6 or SLAAC, and verify that
     ...    the SNMP trap is sent successfully.
-    [Tags]  Configure_SNMP_FQDN_Manager_Via_IPv6_And_Verify
+    [Tags]  Configure_SNMP_FQDN_Hostname_Manager_Via_IPv6_And_Verify
     [Setup]  Valid Value  SNMP_FQDN
     [Template]  Configure And Verify SNMP Manager Via IPv6
 
     # snmp_manager        ipv6_address_type  channel_number
     ${SNMP_FQDN}          Static             ${1}
     ${SNMP_FQDN}          SLAAC              ${1}
-
+    ${SNMP_FQDN}          Static             ${2}
+    ${SNMP_FQDN}          SLAAC              ${2}
 
 Configure Invalid Static IPv6 From IPv6 And Verify
     [Documentation]  Configure invalid static IPv6 by logging in from static/slaac IPv6
