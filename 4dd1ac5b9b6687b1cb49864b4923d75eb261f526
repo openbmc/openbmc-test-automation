@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ced5aab_d64dd67e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1000018
+      },
+      "writtenOn": "2026-12-10T03:54:48Z",
+      "side": 1,
+      "message": "Nanda / Sweta please review.. Thanks",
+      "revId": "4dd1ac5b9b6687b1cb49864b4923d75eb261f526",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}
