@@ -16,6 +16,75 @@
       "message": "Nanda / Sweta please review.. Thanks",
       "revId": "4dd1ac5b9b6687b1cb49864b4923d75eb261f526",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2ed39fc2_8371839f",
+        "filename": "redfish/account_service/test_ldap_configuration.robot",
+        "patchSetId": 6
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1000073
+      },
+      "writtenOn": "2026-12-11T06:19:03Z",
+      "side": 1,
+      "message": "Please add Redfish.Login also in the teardown\n[Teardown]  Run Keywords  Restore LDAP URL  AND  Restore LDAP URL AND  FFDC On Test Case Fail",
+      "range": {
+        "startLine": 152,
+        "startChar": 16,
+        "endLine": 152,
+        "endChar": 51
+      },
+      "revId": "4dd1ac5b9b6687b1cb49864b4923d75eb261f526",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5297b1f4_c5553a5c",
+        "filename": "redfish/account_service/test_ldap_configuration.robot",
+        "patchSetId": 6
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1000073
+      },
+      "writtenOn": "2026-12-11T06:19:03Z",
+      "side": 1,
+      "message": "Can you combine both Primary and Backup test cases and write it as a template.",
+      "range": {
+        "startLine": 161,
+        "startChar": 0,
+        "endLine": 161,
+        "endChar": 36
+      },
+      "revId": "4dd1ac5b9b6687b1cb49864b4923d75eb261f526",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a36f4c6f_e2d9c64d",
+        "filename": "redfish/account_service/test_ldap_configuration.robot",
+        "patchSetId": 6
+      },
+      "lineNbr": 1205,
+      "author": {
+        "id": 1000073
+      },
+      "writtenOn": "2026-12-11T06:19:03Z",
+      "side": 1,
+      "message": "Could you leave Config LDAP URL as it was and keep Config LDAP URLs as an independent keyword? Many existing tests call Config LDAP URL, so leaving it untouched keeps their behavior exactly as before and keeps the multi-URI logic isolated to the new tests. I know it duplicates the PATCH/login steps, so this is just a suggestion, not a blocker.",
+      "range": {
+        "startLine": 1205,
+        "startChar": 0,
+        "endLine": 1205,
+        "endChar": 16
+      },
+      "revId": "4dd1ac5b9b6687b1cb49864b4923d75eb261f526",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }
