@@ -558,7 +558,7 @@ Verify DHCPv4 Toggle On Other Ethernet Interface Via IPv6
 Verify DHCPv4 Functionality In Presence Of Static IPv6 Via SLAAC On Eth0
     [Documentation]  Log in via the SLAAC address of eth1, add a static IPv6 address on eth0
     ...    and verify the DHCPv4 enabled flag is set and the static IPv6 address is present.
-    [Tags]  Verify_DHCPv4_Functionality_Static_IPv6_Via_SLAAC_Eth0
+    [Tags]  Verify_DHCPv4_Functionality_In_Presence_Of_Static_IPv6_Via_SLAAC_On_Eth0
     [Teardown]  Run Keywords
     ...  Restore Interfaces To Initial State  ${restore}
     ...  AND  Test Teardown Execution
@@ -569,7 +569,7 @@ Verify DHCPv4 Functionality In Presence Of Static IPv6 Via SLAAC On Eth0
 Verify DHCPv4 Functionality In Presence Of Static IPv6 Via SLAAC On Eth1
     [Documentation]  Log in via the SLAAC address of eth0, add a static IPv6 address on eth1
     ...    and verify the DHCPv4 enabled flag is set and the static IPv6 address is present.
-    [Tags]  Verify_DHCPv4_Functionality_Static_IPv6_Via_SLAAC_Eth1
+    [Tags]  Verify_DHCPv4_Functionality_In_Presence_Of_Static_IPv6_Via_SLAAC_On_Eth1
     [Teardown]  Run Keywords
     ...  Restore Interfaces To Initial State  ${restore}
     ...  AND  Test Teardown Execution
